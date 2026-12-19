@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSK 5 3.0 – AI Intelligence Learning System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            zh: ['"Noto Sans SC"', 'sans-serif'],
+          },
+          colors: {
+            pastel: {
+              pink: '#FFD6E0',
+              lavender: '#E5D4ED',
+              blue: '#CDE7F0',
+              mint: '#D4F5E9',
+              cream: '#FFFDF7',
+              peach: '#FFE5D4',
+              ink: '#2D3142'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #FFFDF7 0%, #F5F0FF 45%, #EAF6FB 100%);
+      color: #2D3142;
+      min-height: 100vh;
+    }
+    .card-3d {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 10px 25px -5px rgba(100, 116, 139, 0.1), 0 8px 10px -6px rgba(100, 116, 139, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-3d:hover {
+      box-shadow: 0 16px 32px -8px rgba(100, 116, 139, 0.14);
+    }
+    /* Cute 3D Pastel Colored Cards & Options */
+    .cute-3d-box {
+      border-width: 2px;
+      border-bottom-width: 6px;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 20px -10px rgba(45, 49, 66, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-bottom-width 0.12s ease, background 0.25s ease;
+    }
+    .cute-3d-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 28px -10px rgba(45, 49, 66, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .cute-3d-box:active,
+    .cute-3d-pressed {
+      transform: translateY(3px) scale(0.985) !important;
+      border-bottom-width: 2px !important;
+      box-shadow: 0 4px 10px -4px rgba(45, 49, 66, 0.18), inset 0 2px 5px rgba(45, 49, 66, 0.08) !important;
+    }
+    /* 3D Celebration Particles */
+    .fw-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 999px;
+      animation: fwBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fwBurst {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot)); opacity: 0; }
+    }
+    .cute-3d-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 24px -8px rgba(45, 49, 66, 0.14);
+    }
+    .cute-3d-box:active {
+      transform: translateY(1px);
+      border-bottom-width: 2px;
+    }
+    .btn-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.08);
+    }
+    .lang-hidden { display: none !important; }
+    .flashcard-inner {
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .flashcard-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-front, .flashcard-back {
+      backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Toast / Message Box (no alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-100 fade-in">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-800 mb-2">Xác nhận</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition">Hủy</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-rose-500 text-white font-semibold hover:bg-rose-600 transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Header & Language Toggle Bar -->
+    <header class="card-3d rounded-3xl p-4 sm:p-5 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5 cursor-pointer" onclick="App.navigate('home')">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pastel-pink via-pastel-lavender to-pastel-blue flex items-center justify-center text-2xl shadow-inner shrink-0">
+          🤖
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-800 leading-tight">
+            HSK 5 3.0 – AI INTELLIGENCE
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+            Master Chinese. Understand AI. Achieve Your Goal.
+          </p>
+        </div>
+      </div>
+
+      <!-- Language Toggle Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 mr-1 hidden sm:inline">Hiển thị:</span>
+        <button id="toggle-zh" onclick="App.toggleLang('zh')" class="lang-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5">
+          <span>🇨🇳</span><span>中文</span>
+        </button>
+        <button id="toggle-pinyin" onclick="App.toggleLang('pinyin')" class="lang-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5">
+          <span>🔤</span><span>Pinyin</span>
+        </button>
+        <button id="toggle-en" onclick="App.toggleLang('en')" class="lang-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5">
+          <span>🇬🇧</span><span>English</span>
+        </button>
+        <button id="toggle-vi" onclick="App.toggleLang('vi')" class="lang-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5">
+          <span>🇻🇳</span><span>Tiếng Việt</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="flex overflow-x-auto gap-2 pb-2 mb-5 no-scrollbar">
+      <button data-nav="home" onclick="App.navigate('home')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>🏠</span><span>HOME</span>
+      </button>
+      <button data-nav="parts" onclick="App.navigate('parts')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>🗺️</span><span>29 PART</span>
+      </button>
+      <button data-nav="listening" onclick="App.navigate('listening')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>🎧</span><span>LISTENING</span>
+      </button>
+      <button data-nav="reading" onclick="App.navigate('reading')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>📖</span><span>READING</span>
+      </button>
+      <button data-nav="writing" onclick="App.navigate('writing')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>✍️</span><span>WRITING</span>
+      </button>
+      <button data-nav="mock" onclick="App.navigate('mock')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>🏆</span><span>MOCK TEST</span>
+      </button>
+      <button data-nav="progress" onclick="App.navigate('progress')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>📊</span><span>PROGRESS</span>
+      </button>
+      <button data-nav="settings" onclick="App.navigate('settings')" class="nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition flex items-center gap-2">
+        <span>⚙️</span><span>SETTINGS</span>
+      </button>
+    </nav>
+
+    <!-- Dynamic Main View -->
+    <main id="app-main" class="fade-in"></main>
+
+    <!-- Footer Disclaimer -->
+    <footer class="mt-10 text-center text-xs text-slate-500 pb-6 space-y-1">
+      <p>HSK 5 3.0 – AI Intelligence Learning System • Lộ trình 29 PART được thiết kế riêng cho dự án (không phải cấu trúc chính thức của kỳ thi HSK).</p>
+      <p>Dữ liệu học tập được lưu trữ cục bộ bằng LocalStorage trên trình duyệt hiện tại. Chấm điểm viết sử dụng quy tắc kiểm tra cục bộ & đáp án mẫu (không phải AI API bên ngoài).</p>
+    </footer>
+  </div>
+
+<script>
+/* ============================================================================
+ * 1. STATE & LOCALSTORAGE
+ * ============================================================================ */
+const STORAGE_KEY = 'hsk5_ai_learning_state_v1';
+const DEFAULT_STATE = {
+  lang: { zh: true, pinyin: true, en: false, vi: true },
+  lastPartId: 1,
+  completedParts: {},
+  history: [],
+  wrongQuestions: []
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      lang: { ...DEFAULT_STATE.lang, ...(parsed.lang || {}) }
+    };
+  } catch (e) {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+let State = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(State));
+  } catch (e) {
+    // Ignore storage quota errors
+  }
+}
+
+/* ============================================================================
+ * 2. 6 TARGET VOCABULARY (AI THEME)
+ * ============================================================================ */
+const TARGET_VOCAB = [
+  {
+    id: 1,
+    zh: '人工智能',
+    pinyin: 'réngōng zhìnéng',
+    toneNote: '2 - 1 - 4 - 2',
+    vi: 'Trí tuệ nhân tạo',
+    en: 'Artificial Intelligence',
+    pos: 'Danh từ (名词)',
+    usage: 'Dùng để chỉ công nghệ mô phỏng trí thông minh của con người trên máy tính và hệ thống tự động.',
+    exampleZh: '人工智能正在改变我们的学习和生活方式。',
+    examplePinyin: 'Réngōng zhìnéng zhèngzài gǎibiàn wǒmen de xuéxí hé shēnghuó fāngshì.',
+    exampleVi: 'Trí tuệ nhân tạo đang thay đổi cách học tập và sinh hoạt của chúng ta.',
+    exampleEn: 'Artificial intelligence is changing our way of learning and living.',
+    aiContext: 'Thường đi cùng các động từ phát triển, ứng dụng, nghiên cứu trong lĩnh vực công nghệ cao.',
+    collocations: ['人工智能技术', '发展人工智能', '人工智能应用'],
+    wrongEx: '我很喜欢用智能人工。',
+    rightEx: '我很喜欢用人工智能。',
+    commonMistake: 'Không đảo ngược thứ tự thành 智能人工.'
+  },
+  {
+    id: 2,
+    zh: '技术',
+    pinyin: 'jìshù',
+    toneNote: '4 - 4',
+    vi: 'Công nghệ, kỹ thuật',
+    en: 'Technology',
+    pos: 'Danh từ (名词)',
+    usage: 'Chỉ phương pháp, kỹ năng hoặc hệ thống công nghệ được ứng dụng trong sản xuất, khoa học và đời sống.',
+    exampleZh: '这项新技术大大降低了企业的运营成本。',
+    examplePinyin: 'Zhè xiàng xīn jìshù dàdà jiàngdīle qǐyè de yùnyíng chéngběn.',
+    exampleVi: 'Công nghệ mới này đã giảm đáng kể chi phí vận hành của doanh nghiệp.',
+    exampleEn: 'This new technology has greatly reduced the operating costs of enterprises.',
+    aiContext: 'Dùng để nói về công nghệ lõi như AI, cloud, dữ liệu lớn và kỹ thuật xử lý.',
+    collocations: ['新技术', '科学技术', '核心技术'],
+    wrongEx: '我们学习一个新科技。',
+    rightEx: '我们学习一项新技术。',
+    commonMistake: 'Lượng từ chuẩn đi với 技术 thường là 项 (xiàng).'
+  },
+  {
+    id: 3,
+    zh: '算法',
+    pinyin: 'suànfǎ',
+    toneNote: '4 - 3',
+    vi: 'Thuật toán',
+    en: 'Algorithm',
+    pos: 'Danh từ (名词)',
+    usage: 'Chỉ tập hợp các bước tính toán và quy tắc logic mà máy tính dùng để giải quyết vấn đề hoặc dự đoán.',
+    exampleZh: '工程师们正在不断优化这个推荐算法。',
+    examplePinyin: 'Gōngchéngshīmen zhèngzài bùduàn yōuhuà zhège tuījiàn suànfǎ.',
+    exampleVi: 'Các kỹ sư đang không ngừng tối ưu hóa thuật toán gợi ý này.',
+    exampleEn: 'Engineers are continuously optimizing this recommendation algorithm.',
+    aiContext: 'Là nền tảng của học máy (machine learning), gợi ý nội dung và nhận diện hình ảnh.',
+    collocations: ['优化算法', '推荐算法', '智能算法'],
+    wrongEx: '这个算法的很快。',
+    rightEx: '这个算法运行得很快。',
+    commonMistake: '算法 là danh từ, cần động từ như 运行 hoặc 计算 trước 得.'
+  },
+  {
+    id: 4,
+    zh: '数据',
+    pinyin: 'shùjù',
+    toneNote: '4 - 4',
+    vi: 'Dữ liệu',
+    en: 'Data',
+    pos: 'Danh từ (名词)',
+    usage: 'Chỉ thông tin, số liệu được thu thập và lưu trữ để phân tích, huấn luyện AI và đưa ra quyết định.',
+    exampleZh: '没有足够的数据，人工智能很难做出准确判断。',
+    examplePinyin: 'Méiyǒu zúgòu de shùjù, réngōng zhìnéng hěn nán zuòchū zhǔnquè pànduàn.',
+    exampleVi: 'Không có đủ dữ liệu, trí tuệ nhân tạo rất khó đưa ra phán đoán chính xác.',
+    exampleEn: 'Without enough data, artificial intelligence can hardly make accurate judgments.',
+    aiContext: 'Dữ liệu lớn (大数据) là nguồn đầu vào thiết yếu cho mọi mô hình AI.',
+    collocations: ['海量数据', '数据分析', '保护数据'],
+    wrongEx: '我收集了很多数。',
+    rightEx: '我收集了很多数据。',
+    commonMistake: 'Không rút gọn 数据 thành 数 khi nói về dữ liệu.'
+  },
+  {
+    id: 5,
+    zh: '创新',
+    pinyin: 'chuàngxīn',
+    toneNote: '4 - 1',
+    vi: 'Đổi mới, sáng tạo',
+    en: 'Innovation',
+    pos: 'Động từ / Danh từ (动词/名词)',
+    usage: 'Dùng để nói về việc tạo ra ý tưởng, phương pháp hoặc sản phẩm mới mang lại giá trị tốt hơn.',
+    exampleZh: '技术创新是公司保持竞争力的关键。',
+    examplePinyin: 'Jìshù chuàngxīn shì gōngsī bǎochí jìngzhēnglì de guānjiàn.',
+    exampleVi: 'Đổi mới công nghệ là chìa khóa giúp công ty duy trì năng lực cạnh tranh.',
+    exampleEn: 'Technological innovation is the key for a company to maintain competitiveness.',
+    aiContext: 'Thường đi cùng 技术, 教育, 模式 để nhấn mạnh sự đột phá.',
+    collocations: ['技术创新', '不断创新', '创新能力'],
+    wrongEx: '我们需要非常创新。',
+    rightEx: '我们需要不断创新。',
+    commonMistake: 'Không dùng phó từ chỉ mức độ 非常 trực tiếp trước 创新 khi làm động từ.'
+  },
+  {
+    id: 6,
+    zh: '效率',
+    pinyin: 'xiàolǜ',
+    toneNote: '4 - 4',
+    vi: 'Hiệu suất',
+    en: 'Efficiency',
+    pos: 'Danh từ (名词)',
+    usage: 'Chỉ mức độ hoàn thành công việc nhanh chóng, tiết kiệm thời gian và nguồn lực.',
+    exampleZh: '使用AI工具可以显著提高我们的工作效率。',
+    examplePinyin: 'Shǐyòng AI gōngjù kěyǐ xiǎnzhù tígāo wǒmen de gōngzuò xiàolǜ.',
+    exampleVi: 'Sử dụng công cụ AI có thể nâng cao đáng kể hiệu suất làm việc của chúng ta.',
+    exampleEn: 'Using AI tools can significantly improve our work efficiency.',
+    aiContext: 'Thường kết hợp với động từ 提高 (nâng cao), 提升 (cải thiện).',
+    collocations: ['提高效率', '工作效率', '学习效率'],
+    wrongEx: '我们要增加工作效率。',
+    rightEx: '我们要提高工作效率。',
+    commonMistake: 'Dùng 提高 (nâng cao), không dùng 增加 (tăng số lượng) với 效率.'
+  }
+];
+
+/* ============================================================================
+ * 3. 29 PARTS CURRICULUM & 9-QUESTION QUIZ GENERATOR
+ * ============================================================================ */
+const PART_META = [
+  { id: 1, stage: 1, stageName: 'Vocabulary Foundation', title: '人工智能', subtitle: 'Nhận diện & thanh điệu', focusVocabId: 1 },
+  { id: 2, stage: 1, stageName: 'Vocabulary Foundation', title: '技术', subtitle: 'Công nghệ & kỹ thuật', focusVocabId: 2 },
+  { id: 3, stage: 1, stageName: 'Vocabulary Foundation', title: '算法', subtitle: 'Thuật toán dễ hiểu', focusVocabId: 3 },
+  { id: 4, stage: 1, stageName: 'Vocabulary Foundation', title: '数据', subtitle: 'Ngữ cảnh dữ liệu AI', focusVocabId: 4 },
+  { id: 5, stage: 1, stageName: 'Vocabulary Foundation', title: '创新', subtitle: 'Đổi mới & sáng tạo', focusVocabId: 5 },
+  { id: 6, stage: 1, stageName: 'Vocabulary Foundation', title: '效率', subtitle: 'Hiệu suất & hiệu quả', focusVocabId: 6 },
+  { id: 7, stage: 2, stageName: 'Listening Foundation', title: 'Nghe nhận diện 6 từ', subtitle: 'Phân biệt âm thanh mục tiêu', focusVocabId: 1 },
+  { id: 8, stage: 2, stageName: 'Listening Foundation', title: 'Nghe Pinyin & thanh điệu', subtitle: 'Phát âm chuẩn HSK 5', focusVocabId: 2 },
+  { id: 9, stage: 2, stageName: 'Listening Foundation', title: 'Nghe câu ngắn AI', subtitle: 'Bắt từ khóa trong câu', focusVocabId: 3 },
+  { id: 10, stage: 2, stageName: 'Listening Foundation', title: 'Hội thoại AI & công nghệ', subtitle: 'Nghe hiểu ngữ cảnh giao tiếp', focusVocabId: 4 },
+  { id: 11, stage: 2, stageName: 'Listening Foundation', title: 'Thông tin dữ liệu & thuật toán', subtitle: 'Nghe đoạn ngắn chuyên đề', focusVocabId: 5 },
+  { id: 12, stage: 2, stageName: 'Listening Foundation', title: 'Luyện nghe tổng hợp', subtitle: 'Đánh giá nghe theo cấp độ', focusVocabId: 6 },
+  { id: 13, stage: 3, stageName: 'Reading Foundation', title: 'Đọc từ trong ngữ cảnh', subtitle: 'Hiểu nghĩa qua câu', focusVocabId: 1 },
+  { id: 14, stage: 3, stageName: 'Reading Foundation', title: 'Phân tích cấu trúc câu', subtitle: 'Trật tự ngữ pháp HSK 5', focusVocabId: 2 },
+  { id: 15, stage: 3, stageName: 'Reading Foundation', title: 'Đoạn văn ngắn về AI', subtitle: 'Đọc nhanh & tìm ý chính', focusVocabId: 3 },
+  { id: 16, stage: 3, stageName: 'Reading Foundation', title: 'Công nghệ và dữ liệu', subtitle: 'Đọc hiểu liên kết ý', focusVocabId: 4 },
+  { id: 17, stage: 3, stageName: 'Reading Foundation', title: 'Đọc hiểu nội dung dài', subtitle: 'Suy luận & xác định chủ đề', focusVocabId: 5 },
+  { id: 18, stage: 3, stageName: 'Reading Foundation', title: 'Luyện đọc tổng hợp', subtitle: 'Tăng tốc độ đọc hiểu', focusVocabId: 6 },
+  { id: 19, stage: 4, stageName: 'Writing Foundation', title: 'Sắp xếp từ thành câu', subtitle: 'Luyện trật tự từ chuẩn', focusVocabId: 1 },
+  { id: 20, stage: 4, stageName: 'Writing Foundation', title: 'Điền từ vào chỗ trống', subtitle: 'Chọn đúng từ loại & nghĩa', focusVocabId: 2 },
+  { id: 21, stage: 4, stageName: 'Writing Foundation', title: 'Phát hiện & sửa lỗi câu', subtitle: 'Tránh lỗi dùng từ phổ biến', focusVocabId: 3 },
+  { id: 22, stage: 4, stageName: 'Writing Foundation', title: 'Viết câu theo từ gợi ý', subtitle: 'Vận dụng 6 từ mục tiêu', focusVocabId: 4 },
+  { id: 23, stage: 4, stageName: 'Writing Foundation', title: 'Viết đoạn ngắn về AI', subtitle: 'Liên kết câu mạch lạc', focusVocabId: 5 },
+  { id: 24, stage: 4, stageName: 'Writing Foundation', title: 'Viết nâng cao chủ đề AI', subtitle: 'Trình bày quan điểm rõ ràng', focusVocabId: 6 },
+  { id: 25, stage: 5, stageName: 'Integrated Skills', title: 'Nghe + Đọc hiểu', subtitle: 'Kết hợp tiếp nhận thông tin', focusVocabId: 1 },
+  { id: 26, stage: 5, stageName: 'Integrated Skills', title: 'Đọc + Viết', subtitle: 'Tóm tắt và phản hồi văn bản', focusVocabId: 3 },
+  { id: 27, stage: 5, stageName: 'Integrated Skills', title: 'Nghe + Viết', subtitle: 'Ghi chú & diễn đạt lại', focusVocabId: 4 },
+  { id: 28, stage: 5, stageName: 'Integrated Skills', title: 'Tích hợp cả 3 kỹ năng', subtitle: 'Nghe – Đọc – Viết liên hoàn', focusVocabId: 6 },
+  { id: 29, stage: 6, stageName: 'Final Exam', title: 'Bài thi thử tổng hợp', subtitle: 'Mô phỏng HSK 5 3.0 (9 câu)', focusVocabId: 1 }
+];
+
+const PARTS_DATA = PART_META;
+
+// Thuật toán Fisher–Yates để xáo trộn phương án hoàn toàn ngẫu nhiên
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getPartQuiz(partId) {
+  const part = PARTS_DATA.find(p => p.id === partId) || PARTS_DATA[0];
+  const v = TARGET_VOCAB.find(item => item.id === part.focusVocabId) || TARGET_VOCAB[0];
+  const others = TARGET_VOCAB.filter(item => item.id !== v.id);
+  const o1 = others[0];
+  const o2 = others[1];
+  const o3 = others[2];
+
+  const questions = [
+    {
+      id: 1,
+      prompt: `Từ "${v.zh}" có nghĩa tiếng Việt là gì?`,
+      options: [v.vi, o1.vi, o2.vi, o3.vi],
+      answer: v.vi,
+      explanation: `${v.zh} (${v.pinyin}) nghĩa là "${v.vi}" (${v.en}).`
+    },
+    {
+      id: 2,
+      prompt: `Pinyin chuẩn của "${v.zh}" là:`,
+      options: [v.pinyin, o1.pinyin, o2.pinyin, o3.pinyin],
+      answer: v.pinyin,
+      explanation: `Thanh điệu của ${v.zh} là ${v.toneNote}, đọc là ${v.pinyin}.`
+    },
+    {
+      id: 3,
+      prompt: `Nghe và chọn từ vựng tương ứng:`,
+      hasAudio: true,
+      audioText: v.zh,
+      options: [v.zh, o1.zh, o2.zh, o3.zh],
+      answer: v.zh,
+      explanation: `Âm thanh vừa phát là từ ${v.zh} (${v.pinyin}).`
+    },
+    {
+      id: 4,
+      prompt: `Từ "${v.zh}" thuộc từ loại nào?`,
+      options: [v.pos, 'Phó từ (副词)', 'Liên từ (连词)', 'Giới từ (介词)'],
+      answer: v.pos,
+      explanation: `${v.zh} đóng vai trò ${v.pos} trong câu.`
+    },
+    {
+      id: 5,
+      prompt: `Chọn cụm từ kết hợp ĐÚNG với "${v.zh}":`,
+      options: [v.collocations[0], o1.collocations[0], `${v.zh}吃`, `很${v.zh}了`],
+      answer: v.collocations[0],
+      explanation: `Cụm từ tự nhiên và chuẩn xác là "${v.collocations[0]}".`
+    },
+    {
+      id: 6,
+      prompt: `Câu nào dưới đây sử dụng "${v.zh}" ĐÚNG ngữ pháp?`,
+      options: [v.rightEx, v.wrongEx, `我们${v.zh}在明天。`, `${v.zh}非常很去。`],
+      answer: v.rightEx,
+      explanation: `Cách dùng đúng: "${v.rightEx}". Lưu ý: ${v.commonMistake}`
+    },
+    {
+      id: 7,
+      prompt: `Nghĩa tiếng Anh của "${v.zh}" là:`,
+      options: [v.en, o1.en, o2.en, o3.en],
+      answer: v.en,
+      explanation: `${v.zh} tương đương với "${v.en}" trong tiếng Anh.`
+    },
+    {
+      id: 8,
+      prompt: `Đúng hay Sai: "${v.exampleZh}" dịch là "${v.exampleVi}"`,
+      options: ['Đúng', 'Sai'],
+      answer: 'Đúng',
+      explanation: `Chính xác! Câu ví dụ này thể hiện đúng ngữ cảnh AI của từ ${v.zh}.`
+    },
+    {
+      id: 9,
+      prompt: `Trong PART ${String(partId).padStart(2,'0')} (${part.title}), từ trọng tâm "${v.zh}" thường đi với cụm nào nhất?`,
+      options: [v.collocations[1] || v.collocations[0], o2.collocations[0], o3.collocations[0], `${o1.zh}没有`],
+      answer: v.collocations[1] || v.collocations[0],
+      explanation: `Hãy ghi nhớ cụm từ mở rộng "${v.collocations[1] || v.collocations[0]}" để vận dụng linh hoạt trong HSK 5.`
+    }
+  ];
+
+  // Xáo trộn ngẫu nhiên thứ tự phương án A/B/C/D cho mỗi câu hỏi (giữ nguyên Đúng/Sai)
+  return questions.map(q => ({
+    ...q,
+    options: q.options.length > 2 ? shuffleArray(q.options) : q.options
+  }));
+}
+
+/* ============================================================================
+ * 4. AUDIO ENGINE (WEB SPEECH API WITH FALLBACK)
+ * ============================================================================ */
+const AudioEngine = {
+  rate: 1.0,
+  speak(text, btnEl) {
+    if (!('speechSynthesis' in window)) {
+      Toast.show('Trình duyệt không hỗ trợ Web Speech TTS. Bạn vẫn có thể đọc Pinyin trực tiếp.', 'info');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = this.rate || 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const zhVoice = voices.find(v => v.lang.toLowerCase().includes('zh'));
+      if (zhVoice) utter.voice = zhVoice;
+      if (btnEl) {
+        btnEl.classList.add('opacity-70');
+        utter.onend = () => btnEl.classList.remove('opacity-70');
+        utter.onerror = () => btnEl.classList.remove('opacity-70');
+      }
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      Toast.show('Không thể phát âm lúc này.', 'error');
+    }
+  }
+};
+
+/* ============================================================================
+ * 4.5. SOFT FIREWORKS SOUND (WEB AUDIO API) & 3D CELEBRATION FX
+ * ============================================================================ */
+const FX = {
+  ctx: null,
+  getCtx() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  // Phát âm thanh pháo hoa nhẹ nhàng, vui tai, không chói tai
+  playSoftFirework() {
+    try {
+      const ctx = this.getCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6 (hợp âm tươi vui)
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.045);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + i * 0.045 + 0.14);
+        gain.gain.setValueAtTime(0.001, now + i * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.045 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 0.26);
+      });
+    } catch (e) {
+      // Bỏ qua nếu trình duyệt chặn autoplay âm thanh
+    }
+  },
+  // Hiệu ứng hạt pháo hoa pastel 3D
+  burst(originX, originY, count = 20) {
+    const colors = ['#F9A8D4', '#C4B5FD', '#7DD3FC', '#6EE7B7', '#FDBA74', '#FDE047', '#A5B4FC'];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'fw-particle';
+      const size = 6 + Math.random() * 8;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const dist = 55 + Math.random() * 115;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 20;
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      el.style.left = `${originX}px`;
+      el.style.top = `${originY}px`;
+      el.style.background = colors[i % colors.length];
+      el.style.boxShadow = '0 2px 6px rgba(0,0,0,0.12)';
+      el.style.setProperty('--dx', `${dx}px`);
+      el.style.setProperty('--dy', `${dy}px`);
+      el.style.setProperty('--rot', `${Math.random() * 360}deg`);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+  },
+  celebrate(el) {
+    this.playSoftFirework();
+    const rect = el ? el.getBoundingClientRect() : null;
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 3;
+    this.burst(x, y, 22);
+  },
+  grandCelebrate() {
+    this.playSoftFirework();
+    setTimeout(() => this.burst(window.innerWidth * 0.25, window.innerHeight * 0.35, 24), 0);
+    setTimeout(() => { this.playSoftFirework(); this.burst(window.innerWidth * 0.75, window.innerHeight * 0.32, 24); }, 180);
+    setTimeout(() => this.burst(window.innerWidth * 0.5, window.innerHeight * 0.25, 28), 360);
+  }
+};
+
+/* ============================================================================
+ * 5. UI HELPERS: TOAST & CONFIRM MODAL
+ * ============================================================================ */
+const Toast = {
+  show(msg, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    const colors = {
+      success: 'bg-emerald-600 text-white',
+      error: 'bg-rose-600 text-white',
+      info: 'bg-indigo-600 text-white'
+    };
+    el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-sm font-medium fade-in`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3200);
+  }
+};
+
+function showConfirm(title, message, onConfirm) {
+  const modal = document.getElementById('confirm-modal');
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  const close = () => {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  };
+  document.getElementById('confirm-cancel').onclick = close;
+  document.getElementById('confirm-ok').onclick = () => { close(); onConfirm(); };
+}
+
+/* Language helper span */
+function L(type, text, extraClass = '') {
+  const hidden = !State.lang[type] ? 'lang-hidden' : '';
+  return `<span data-lang="${type}" class="${hidden} ${extraClass}">${text}</span>`;
+}
+
+/* Cute 3D Pastel Palette Helper: mỗi ô một màu riêng */
+const CUTE_PALETTES = [
+  'bg-gradient-to-br from-[#FFF0F6] to-[#FFD6E7] border-[#F9A8D4] text-slate-800', // Pink
+  'bg-gradient-to-br from-[#F3E8FF] to-[#E9D5FF] border-[#C4B5FD] text-slate-800', // Lavender
+  'bg-gradient-to-br from-[#E0F2FE] to-[#BAE6FD] border-[#7DD3FC] text-slate-800', // Baby Blue
+  'bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] border-[#6EE7B7] text-slate-800', // Mint
+  'bg-gradient-to-br from-[#FFF7ED] to-[#FFEDD5] border-[#FDBA74] text-slate-800', // Soft Peach
+  'bg-gradient-to-br from-[#FEFCE8] to-[#FEF08A] border-[#FDE047] text-slate-800', // Cream Yellow
+  'bg-gradient-to-br from-[#F0FDFA] to-[#CCFBF1] border-[#5EEAD4] text-slate-800', // Aqua
+  'bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border-[#A5B4FC] text-slate-800'  // Periwinkle
+];
+
+function getCuteColor(index) {
+  return CUTE_PALETTES[Math.abs(index) % CUTE_PALETTES.length];
+}
+
+/* ============================================================================
+ * 6. APPLICATION CONTROLLER
+ * ============================================================================ */
+const App = {
+  currentView: 'home',
+  currentPartId: 1,
+  currentStage: 0, // 0: LEARN, 1: UNDERSTAND, 2: REMEMBER, 3: THINK, 4: CHECK, 5: FEEDBACK, 6: COMPLETE
+  quizState: { qIndex: 0, answers: {}, submitted: false, questions: [] },
+
+  init() {
+    this.updateLangButtons();
+    this.navigate('home');
+  },
+
+  toggleLang(code) {
+    State.lang[code] = !State.lang[code];
+    saveState();
+    this.updateLangButtons();
+    document.querySelectorAll(`[data-lang="${code}"]`).forEach(el => {
+      el.classList.toggle('lang-hidden', !State.lang[code]);
+    });
+  },
+
+  updateLangButtons() {
+    ['zh', 'pinyin', 'en', 'vi'].forEach(code => {
+      const btn = document.getElementById(`toggle-${code}`);
+      if (!btn) return;
+      if (State.lang[code]) {
+        btn.className = 'lang-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-300 bg-indigo-50 text-indigo-700 transition flex items-center gap-1.5';
+      } else {
+        btn.className = 'lang-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-400 transition flex items-center gap-1.5';
+      }
+    });
+  },
+
+  navigate(view, param = null) {
+    this.currentView = view;
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const active = btn.dataset.nav === view || (view === 'part' && btn.dataset.nav === 'parts');
+      btn.className = active
+        ? 'nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold bg-indigo-600 text-white shadow-md transition flex items-center gap-2'
+        : 'nav-btn shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold bg-white/80 text-slate-600 hover:bg-indigo-50 transition flex items-center gap-2 border border-white';
+    });
+
+    const main = document.getElementById('app-main');
+    main.classList.remove('fade-in');
+    void main.offsetWidth;
+    main.classList.add('fade-in');
+
+    if (view === 'home') this.renderHome(main);
+    else if (view === 'parts') this.renderParts(main);
+    else if (view === 'part') this.openPart(param || State.lastPartId);
+    else if (view === 'listening') this.renderListening(main);
+    else if (view === 'reading') this.renderReading(main);
+    else if (view === 'writing') this.renderWriting(main);
+    else if (view === 'mock') this.renderMock(main);
+    else if (view === 'progress') this.renderProgress(main);
+    else if (view === 'settings') this.renderSettings(main);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  /* ---------------- HOME VIEW ---------------- */
+  renderHome(container) {
+    const completedCount = Object.keys(State.completedParts).length;
+    const pct = Math.round((completedCount / 29) * 100);
+    const scores = Object.values(State.completedParts).map(p => p.score);
+    const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+
+    container.innerHTML = `
+      <!-- Hero Banner -->
+      <section class="card-3d rounded-3xl p-6 sm:p-8 mb-6 bg-gradient-to-br from-pastel-lavender/60 via-white to-pastel-blue/50">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/80 text-indigo-700 text-xs font-bold mb-3 border border-indigo-100">
+              👋 Chào mừng bạn quay lại hành trình HSK 5 3.0!
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">
+              Mục tiêu 300 điểm với 6 từ vựng cốt lõi về AI
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-5">
+              Lộ trình 29 PART kết hợp đủ 7 giai đoạn (LEARN → COMPLETE) và đúng 9 câu kiểm tra mỗi PART.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="App.navigate('part', ${State.lastPartId})" class="btn-3d px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-2">
+                <span>▶️</span><span>Tiếp tục học PART ${String(State.lastPartId).padStart(2,'0')}</span>
+              </button>
+              <button onclick="App.navigate('parts')" class="btn-3d px-6 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm border border-slate-200">
+                Xem toàn bộ 29 PART
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 shrink-0 w-full md:w-72">
+            <div class="bg-white/90 rounded-2xl p-4 text-center border border-slate-100">
+              <div class="text-2xl font-extrabold text-indigo-600">${completedCount}/29</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">PART hoàn thành</div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-4 text-center border border-slate-100">
+              <div class="text-2xl font-extrabold text-emerald-600">${avgScore}/9</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">Điểm trung bình</div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-4 text-center border border-slate-100 col-span-2">
+              <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                <span>Tiến độ tổng thể</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-3 rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 Target Vocabulary Cards -->
+      <section class="mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-slate-800">🎯 6 Từ vựng mục tiêu duy nhất (AI Theme)</h3>
+          <span class="text-xs font-semibold text-slate-500">Bấm biểu tượng loa để nghe phát âm</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${TARGET_VOCAB.map((v, idx) => `
+            <div class="cute-3d-box ${getCuteColor(idx)} rounded-3xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <div class="text-2xl font-bold font-zh text-slate-800">${L('zh', v.zh)}</div>
+                    <div class="text-sm font-semibold text-indigo-700">${L('pinyin', v.pinyin)}</div>
+                  </div>
+                  <button onclick="AudioEngine.speak('${v.zh}', this)" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-slate-700 text-xs font-bold shadow-sm border border-white transition">
+                    🔊 Nghe
+                  </button>
+                </div>
+                <div class="text-sm font-bold text-slate-800 mt-2">${L('vi', v.vi)}</div>
+                <div class="text-xs text-slate-600">${L('en', v.en)}</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/60 flex items-center justify-between">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/80 text-slate-700 shadow-sm">${v.pos.split(' ')[0]}</span>
+                <button onclick="App.navigate('part', ${v.id})" class="text-xs font-extrabold text-indigo-700 hover:underline">Học PART 0${v.id} →</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- Quick Skill Progress -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="cute-3d-box ${getCuteColor(2)} rounded-3xl p-5 cursor-pointer" onclick="App.navigate('listening')">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-2xl">🎧</span>
+            <h4 class="font-bold text-slate-800">Luyện Nghe (听力)</h4>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">Nghe từ vựng, câu ngắn và hội thoại AI với tùy chọn ẩn/hiện chữ.</p>
+          <span class="text-xs font-extrabold text-indigo-700">Mở module Nghe →</span>
+        </div>
+        <div class="cute-3d-box ${getCuteColor(3)} rounded-3xl p-5 cursor-pointer" onclick="App.navigate('reading')">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-2xl">📖</span>
+            <h4 class="font-bold text-slate-800">Luyện Đọc (阅读)</h4>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">Đọc đoạn văn AI, nhấn từ để xem giải thích & đánh dấu câu chưa hiểu.</p>
+          <span class="text-xs font-extrabold text-emerald-800">Mở module Đọc →</span>
+        </div>
+        <div class="cute-3d-box ${getCuteColor(4)} rounded-3xl p-5 cursor-pointer" onclick="App.navigate('writing')">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-2xl">✍️</span>
+            <h4 class="font-bold text-slate-800">Luyện Viết (写作)</h4>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">Sắp xếp câu, sửa lỗi và viết đoạn văn theo quy tắc chấm mẫu.</p>
+          <span class="text-xs font-extrabold text-orange-800">Mở module Viết →</span>
+        </div>
+      </section>
+    `;
+  },
+
+  /* ---------------- 29 PARTS LIST ---------------- */
+  renderParts(container) {
+    const stages = [1, 2, 3, 4, 5, 6];
+    const stageTitles = {
+      1: 'Giai đoạn 1 – Vocabulary Foundation (PART 01–06)',
+      2: 'Giai đoạn 2 – Listening Foundation (PART 07–12)',
+      3: 'Giai đoạn 3 – Reading Foundation (PART 13–18)',
+      4: 'Giai đoạn 4 – Writing Foundation (PART 19–24)',
+      5: 'Giai đoạn 5 – Integrated Skills (PART 25–28)',
+      6: 'Giai đoạn 6 – Final Exam (PART 29)'
+    };
+
+    container.innerHTML = `
+      <div class="card-3d rounded-3xl p-6 mb-6">
+        <h2 class="text-xl font-extrabold text-slate-800 mb-1">🗺️ Lộ trình 29 PART – HSK 5 3.0</h2>
+        <p class="text-sm text-slate-500">Mỗi PART gồm đủ 7 giai đoạn (LEARN → COMPLETE) và chính xác 9 câu hỏi CHECK KNOWLEDGE.</p>
+      </div>
+      <div class="space-y-6">
+        ${stages.map(s => {
+          const list = PARTS_DATA.filter(p => p.stage === s);
+          return `
+            <section>
+              <h3 class="text-base font-extrabold text-slate-700 mb-3">${stageTitles[s]}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                ${list.map(p => {
+                  const done = State.completedParts[p.id];
+                  return `
+                    <div onclick="App.navigate('part', ${p.id})" class="cute-3d-box ${getCuteColor(p.id - 1)} rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${done ? 'bg-emerald-500 text-white' : 'bg-white/90 text-indigo-700'} shadow-sm">
+                            PART ${String(p.id).padStart(2,'0')}
+                          </span>
+                          ${done ? `<span class="text-[11px] font-bold text-emerald-800 bg-white/80 px-2 py-0.5 rounded-lg">✓ ${done.score}/9</span>` : ''}
+                        </div>
+                        <div class="font-bold text-slate-800 truncate">${p.title}</div>
+                        <div class="text-xs text-slate-600 truncate">${p.subtitle}</div>
+                      </div>
+                      <span class="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center text-slate-700 font-bold text-sm shrink-0 shadow-sm">→</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  /* ---------------- SINGLE PART DETAIL (7 STAGES) ---------------- */
+  openPart(partId) {
+    this.currentPartId = partId;
+    State.lastPartId = partId;
+    saveState();
+    this.currentStage = 0;
+    this.quizState = {
+      qIndex: 0,
+      answers: {},
+      submitted: false,
+      questions: getPartQuiz(partId)
+    };
+    this.renderPartView();
+  },
+
+  setPartStage(stageIdx) {
+    if (stageIdx === 5 && !this.quizState.submitted) {
+      Toast.show('Hãy hoàn thành và nộp bài 9 câu CHECK KNOWLEDGE trước khi xem phản hồi!', 'info');
+      return;
+    }
+    if (stageIdx === 6 && !this.quizState.submitted) {
+      Toast.show('Bạn chưa hoàn thành bài kiểm tra 9 câu của PART này.', 'info');
+      return;
+    }
+    this.currentStage = stageIdx;
+    this.renderPartView();
+  },
+
+  renderPartView() {
+    const main = document.getElementById('app-main');
+    const part = PARTS_DATA.find(p => p.id === this.currentPartId);
+    const v = TARGET_VOCAB.find(item => item.id === part.focusVocabId) || TARGET_VOCAB[0];
+    const stageLabels = ['1. LEARN', '2. UNDERSTAND', '3. REMEMBER', '4. THINK', '5. CHECK (9)', '6. FEEDBACK', '7. COMPLETE'];
+
+    let bodyHtml = '';
+    if (this.currentStage === 0) {
+      // LEARN
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="bg-pastel-lavender/40 rounded-2xl p-5 border border-indigo-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <div>
+                <div class="text-3xl font-extrabold font-zh text-slate-800">${L('zh', v.zh)}</div>
+                <div class="text-base font-bold text-indigo-600">${L('pinyin', v.pinyin)} <span class="text-xs font-normal text-slate-500">(${v.toneNote})</span></div>
+              </div>
+              <button onclick="AudioEngine.speak('${v.zh}', this)" class="btn-3d px-4 py-2 rounded-xl bg-white text-indigo-700 font-bold text-sm border border-indigo-200">🔊 Phát âm từ</button>
+            </div>
+            <div class="text-base font-bold text-slate-800">${L('vi', v.vi)}</div>
+            <div class="text-sm text-slate-600">${L('en', v.en)}</div>
+            <p class="text-sm text-slate-600 mt-3"><strong>Từ loại:</strong> ${v.pos}</p>
+            <p class="text-sm text-slate-700 mt-1"><strong>Cách dùng:</strong> ${v.usage}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-100">
+            <h4 class="font-bold text-slate-800 mb-2">💬 Ví dụ trong ngữ cảnh AI</h4>
+            <div class="text-lg font-zh font-semibold text-slate-800">${L('zh', v.exampleZh)}</div>
+            <div class="text-sm text-indigo-600 mt-1">${L('pinyin', v.examplePinyin)}</div>
+            <div class="text-sm text-slate-700 mt-1">${L('vi', v.exampleVi)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${L('en', v.exampleEn)}</div>
+            <button onclick="AudioEngine.speak('${v.exampleZh}', this)" class="mt-3 px-3.5 py-1.5 rounded-xl bg-pastel-blue/70 text-slate-800 text-xs font-bold">🔊 Nghe câu ví dụ</button>
+          </div>
+        </div>
+      `;
+    } else if (this.currentStage === 1) {
+      // UNDERSTAND
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-100">
+            <h4 class="font-bold text-slate-800 mb-2">🧠 Ngữ cảnh AI & Cụm từ thường đi kèm</h4>
+            <p class="text-sm text-slate-600 mb-3">${v.aiContext}</p>
+            <div class="flex flex-wrap gap-2">
+              ${v.collocations.map(c => `<span class="px-3 py-1.5 rounded-xl bg-pastel-mint/70 text-emerald-900 text-sm font-medium">${c}</span>`).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-rose-50/80 rounded-2xl p-4 border border-rose-100">
+              <div class="text-xs font-bold text-rose-700 mb-1">LỖI THƯỜNG GẶP</div>
+              <div class="font-zh text-base text-rose-900 mb-2">${v.wrongEx}</div>
+              <p class="text-xs text-rose-700">${v.commonMistake}</p>
+            </div>
+            <div class="bg-emerald-50/80 rounded-2xl p-4 border border-emerald-100">
+              <div class="text-xs font-bold text-emerald-700 mb-1">CÁCH DÙNG ĐÚNG</div>
+              <div class="font-zh text-base text-emerald-900 mb-2">${v.rightEx}</div>
+              <p class="text-xs text-emerald-700">Hãy ghi nhớ cụm từ cố định và trật tự từ chuẩn HSK 5.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (this.currentStage === 2) {
+      // REMEMBER (Flashcard)
+      bodyHtml = `
+        <div class="flex flex-col items-center py-4">
+          <p class="text-xs font-semibold text-slate-500 mb-4">Chạm vào thẻ để lật mặt (Active Recall)</p>
+          <div onclick="this.querySelector('.flashcard-inner').classList.toggle('flashcard-flipped')" class="w-full max-w-md h-56 cursor-pointer perspective">
+            <div class="flashcard-inner relative w-full h-full">
+              <div class="flashcard-front absolute inset-0 rounded-3xl bg-gradient-to-br from-pastel-pink/70 to-pastel-lavender/70 border border-white shadow-lg flex flex-col items-center justify-center p-6">
+                <div class="text-4xl font-extrabold font-zh text-slate-800">${v.zh}</div>
+                <button onclick="event.stopPropagation(); AudioEngine.speak('${v.zh}', this)" class="mt-4 px-4 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-indigo-700 shadow-sm">🔊 Nghe phát âm</button>
+              </div>
+              <div class="flashcard-back absolute inset-0 rounded-3xl bg-gradient-to-br from-pastel-mint/80 to-pastel-blue/80 border border-white shadow-lg flex flex-col items-center justify-center p-6 text-center">
+                <div class="text-lg font-bold text-indigo-700">${v.pinyin}</div>
+                <div class="text-xl font-extrabold text-slate-800 mt-1">${v.vi}</div>
+                <div class="text-sm text-slate-600 mt-1">${v.en}</div>
+                <div class="text-xs text-slate-500 mt-3">${v.collocations[0]}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (this.currentStage === 3) {
+      // THINK
+      bodyHtml = `
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 space-y-3">
+          <h4 class="font-bold text-slate-800">💡 Tư duy & Vận dụng thực tế</h4>
+          <p class="text-sm text-slate-600">Hãy thử tự đặt một câu tiếng Trung có chứa từ <strong class="font-zh text-indigo-700">${v.zh}</strong> nói về ứng dụng AI trong học tập hoặc công việc của bạn:</p>
+          <textarea id="think-input" rows="3" placeholder="Nhập câu tiếng Trung của bạn..." class="w-full rounded-2xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"></textarea>
+          <button onclick="App.checkThinkSentence('${v.zh}')" class="btn-3d px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Kiểm tra nhanh</button>
+          <div id="think-feedback" class="text-sm"></div>
+        </div>
+      `;
+    } else if (this.currentStage === 4) {
+      // CHECK KNOWLEDGE (EXACTLY 9 QUESTIONS)
+      const q = this.quizState.questions[this.quizState.qIndex];
+      const answeredCount = Object.keys(this.quizState.answers).length;
+      const selected = this.quizState.answers[q.id];
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+              Câu ${this.quizState.qIndex + 1} / 9 • Đã trả lời: ${answeredCount}/9
+            </span>
+            <div class="flex gap-1">
+              ${this.quizState.questions.map((item, idx) => {
+                const isAns = this.quizState.answers[item.id] !== undefined;
+                const isCur = idx === this.quizState.qIndex;
+                return `<button onclick="App.quizState.qIndex=${idx};App.renderPartView();" class="w-7 h-7 rounded-lg text-xs font-bold ${isCur ? 'bg-indigo-600 text-white' : (isAns ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500')}">${idx + 1}</button>`;
+              }).join('')}
+            </div>
+          <div class="cute-3d-box ${getCuteColor(this.quizState.qIndex)} rounded-3xl p-5 sm:p-6">
+            <div class="inline-block px-3 py-1 rounded-full bg-white/85 text-xs font-extrabold text-slate-700 mb-3 shadow-sm">
+              ❓ Câu hỏi số ${this.quizState.qIndex + 1}
+            </div>
+            <p class="font-extrabold text-slate-800 text-base sm:text-lg mb-2">${q.prompt}</p>
+            ${q.hasAudio ? `<button onclick="AudioEngine.speak('${q.audioText}', this)" class="mb-3 px-4 py-2 rounded-xl bg-white/90 text-slate-800 text-xs font-bold shadow-sm border border-white">🔊 Nghe câu hỏi</button>` : ''}
+            <div class="grid grid-cols-1 gap-3 mt-4">
+              ${q.options.map((opt, optIdx) => {
+                const isPicked = selected === opt;
+                const letter = ['A', 'B', 'C', 'D'][optIdx] || (optIdx + 1);
+                return `
+                  <button onclick="App.pickAnswer(${q.id}, ${JSON.stringify(opt).replace(/"/g, '&quot;')}, this)"
+                    class="cute-3d-box w-full text-left px-4 py-3.5 rounded-2xl text-sm font-bold flex items-center gap-3 ${isPicked ? 'cute-3d-pressed bg-indigo-600 border-indigo-800 text-white ring-2 ring-indigo-300' : getCuteColor(optIdx + 1)}">
+                    <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${isPicked ? 'bg-white text-indigo-700' : 'bg-white/90 text-slate-700 shadow-sm'}">${letter}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="App.quizState.qIndex=Math.max(0,App.quizState.qIndex-1);App.renderPartView();" ${this.quizState.qIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm disabled:opacity-40">← Câu trước</button>
+            ${this.quizState.qIndex < 8
+              ? `<button onclick="App.quizState.qIndex++;App.renderPartView();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Câu sau →</button>`
+              : `<button onclick="App.submitQuiz()" class="btn-3d px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Nộp bài 9 câu ✓</button>`
+            }
+          </div>
+        </div>
+      `;
+    } else if (this.currentStage === 5) {
+      // FEEDBACK
+      const results = this.quizState.questions.map(q => ({
+        q,
+        userAns: this.quizState.answers[q.id],
+        ok: this.quizState.answers[q.id] === q.answer
+      }));
+      const correct = results.filter(r => r.ok).length;
+      const pct = Math.round((correct / 9) * 100);
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-emerald-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-emerald-700">${correct}</div><div class="text-xs font-semibold text-emerald-800">Câu đúng</div></div>
+            <div class="bg-rose-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-rose-700">${9 - correct}</div><div class="text-xs font-semibold text-rose-800">Câu sai</div></div>
+            <div class="bg-indigo-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-indigo-700">${correct}/9</div><div class="text-xs font-semibold text-indigo-800">Điểm số</div></div>
+            <div class="bg-amber-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-amber-700">${pct}%</div><div class="text-xs font-semibold text-amber-800">Chính xác</div></div>
+          </div>
+          <div class="space-y-3">
+            ${results.map((r, i) => `
+              <div class="rounded-2xl p-4 border ${r.ok ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'}">
+                <div class="text-sm font-bold text-slate-800 mb-1">${i + 1}. ${r.q.prompt}</div>
+                <div class="text-xs"><strong>Bạn chọn:</strong> <span class="${r.ok ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">${r.userAns || 'Chưa trả lời'}</span></div>
+                ${!r.ok ? `<div class="text-xs mt-0.5"><strong>Đáp án đúng:</strong> <span class="text-emerald-700 font-bold">${r.q.answer}</span></div>` : ''}
+                <div class="text-xs text-slate-600 mt-1.5">💡 ${r.q.explanation}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex justify-end">
+            <button onclick="App.setPartStage(6)" class="btn-3d px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Tiếp tục → COMPLETE</button>
+          </div>
+        </div>
+      `;
+    } else if (this.currentStage === 6) {
+      // COMPLETE
+      const done = State.completedParts[part.id] || { score: 0 };
+      const nextPartId = part.id < 29 ? part.id + 1 : 29;
+      bodyHtml = `
+        <div class="text-center py-8 bg-gradient-to-br from-pastel-mint/50 to-pastel-blue/40 rounded-3xl p-6">
+          <div class="text-5xl mb-3">🎉</div>
+          <h3 class="text-2xl font-extrabold text-slate-800 mb-2">Chúc mừng bạn đã hoàn thành PART ${String(part.id).padStart(2,'0')}!</h3>
+          <p class="text-slate-600 mb-4">Điểm kiểm tra của bạn: <strong class="text-emerald-700 text-lg">${done.score}/9</strong> (${Math.round((done.score/9)*100)}%)</p>
+          <p class="text-xs text-slate-500 max-w-md mx-auto mb-6">${done.score >= 7 ? 'Kết quả rất tốt! Bạn đã nắm vững kiến thức trọng tâm và sẵn sàng sang PART tiếp theo.' : 'Gợi ý: Bạn nên ôn lại các câu sai trong mục PROGRESS để củng cố kiến thức.'}</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="App.openPart(${part.id})" class="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 font-bold text-sm text-slate-700">Làm lại PART này</button>
+            <button onclick="App.navigate('part', ${nextPartId})" class="btn-3d px-6 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">${part.id < 29 ? `Sang PART ${String(nextPartId).padStart(2,'0')} →` : 'Về trang chủ'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    main.innerHTML = `
+      <div class="card-3d rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <button onclick="App.navigate('parts')" class="text-xs font-bold text-indigo-600 hover:underline mb-1">← Quay lại danh sách 29 PART</button>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">PART ${String(part.id).padStart(2,'0')} – ${part.title}</h2>
+            <p class="text-xs sm:text-sm text-slate-500">${part.stageName} • ${part.subtitle}</p>
+          </div>
+        </div>
+
+        <!-- 7 Stages Tabs -->
+        <div class="flex overflow-x-auto gap-2 pb-3 mb-5">
+          ${stageLabels.map((lbl, idx) => `
+            <button onclick="App.setPartStage(${idx})" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition ${this.currentStage === idx ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-indigo-50'}">
+              ${lbl}
+            </button>
+          `).join('')}
+        </div>
+
+        ${bodyHtml}
+      </div>
+    `;
+  },
+
+  checkThinkSentence(targetZh) {
+    const val = (document.getElementById('think-input')?.value || '').trim();
+    const fb = document.getElementById('think-feedback');
+    if (!val) {
+      if (fb) fb.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 text-rose-700">Vui lòng nhập một câu tiếng Trung để kiểm tra.</div>';
+      return;
+    }
+    const hasTarget = val.includes(targetZh);
+    if (fb) {
+      fb.innerHTML = hasTarget
+        ? `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-700 font-medium">✅ Tuyệt vời! Câu của bạn đã sử dụng đúng từ mục tiêu <strong class="font-zh">${targetZh}</strong>.</div>`
+        : `<div class="p-3 rounded-xl bg-amber-50 text-amber-800 font-medium">💡 Hãy thử thêm từ mục tiêu <strong class="font-zh">${targetZh}</strong> vào câu của bạn nhé!</div>`;
+    }
+    if (hasTarget) FX.celebrate(fb);
+  },
+
+  pickAnswer(qId, opt, btnEl) {
+    this.quizState.answers[qId] = opt;
+    if (btnEl) {
+      btnEl.classList.add('cute-3d-pressed');
+    }
+    const q = this.quizState.questions.find(item => item.id === qId);
+    if (q && opt === q.answer) {
+      FX.celebrate(btnEl);
+    } else {
+      FX.playSoftFirework();
+    }
+    setTimeout(() => this.renderPartView(), 140);
+  },
+
+  submitQuiz() {
+    const answered = Object.keys(this.quizState.answers).length;
+    if (answered < 9) {
+      Toast.show(`Bạn mới trả lời ${answered}/9 câu. Vui lòng hoàn thành đủ 9 câu trước khi nộp bài!`, 'info');
+      return;
+    }
+    let correct = 0;
+    this.quizState.questions.forEach(q => {
+      const userAns = this.quizState.answers[q.id];
+      if (userAns === q.answer) {
+        correct++;
+      } else {
+        State.wrongQuestions.push({
+          partId: this.currentPartId,
+          prompt: q.prompt,
+          userAnswer: userAns,
+          answer: q.answer,
+          explanation: q.explanation
+        });
+      }
+    });
+    this.quizState.submitted = true;
+    State.completedParts[this.currentPartId] = {
+      score: correct,
+      total: 9,
+      date: new Date().toLocaleDateString('vi-VN')
+    };
+    State.history.unshift({
+      type: 'PART',
+      label: `PART ${String(this.currentPartId).padStart(2,'0')}`,
+      score: correct,
+      total: 9,
+      date: new Date().toLocaleString('vi-VN')
+    });
+    saveState();
+    FX.grandCelebrate();
+    Toast.show(`Đã nộp bài! Bạn đạt ${correct}/9 điểm.`, 'success');
+    this.currentStage = 5;
+    this.renderPartView();
+  },
+
+  /* ---------------- LISTENING MODULE ---------------- */
+  renderListening(container) {
+    container.innerHTML = `
+      <div class="card-3d rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">🎧 Module Luyện Nghe (听力)</h2>
+            <p class="text-sm text-slate-500">Điều chỉnh tốc độ đọc và nghe phát âm 6 từ vựng mục tiêu & câu ngắn về AI.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 rounded-xl px-3 py-1.5">
+            <span class="text-xs font-bold text-slate-600">Tốc độ:</span>
+            <select onchange="AudioEngine.rate=parseFloat(this.value)" class="bg-transparent text-xs font-bold text-indigo-700 focus:outline-none">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.2">1.2x</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${TARGET_VOCAB.map((v, idx) => `
+            <div class="cute-3d-box ${getCuteColor(idx)} rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-white/85 text-slate-800 shadow-sm">Bài nghe 0${v.id}</span>
+                <button onclick="AudioEngine.speak('${v.exampleZh}', this)" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm">🔊 Phát câu</button>
+              </div>
+              <div class="font-zh text-base text-slate-800 font-semibold">${L('zh', v.exampleZh)}</div>
+              <div class="text-xs text-indigo-700 font-medium">${L('pinyin', v.examplePinyin)}</div>
+              <div class="text-xs text-slate-700">${L('vi', v.exampleVi)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------------- READING MODULE ---------------- */
+  renderReading(container) {
+    container.innerHTML = `
+      <div class="card-3d rounded-3xl p-6 space-y-5">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-800">📖 Module Luyện Đọc (阅读)</h2>
+          <p class="text-sm text-slate-500">Đoạn văn tổng hợp chứa đủ 6 từ vựng mục tiêu. Bạn có thể bật/tắt ngôn ngữ ở thanh trên cùng.</p>
+        </div>
+        <div class="bg-pastel-cream rounded-2xl p-5 border border-amber-100 leading-relaxed space-y-3">
+          <p class="font-zh text-lg text-slate-800">
+            ${L('zh', '在今天的世界里，<strong>人工智能</strong>（AI）已经成为推动社会发展的重要力量。通过不断优化<strong>算法</strong>和分析海量<strong>数据</strong>，这项<strong>技术</strong>正在各个领域带来巨大的<strong>创新</strong>。无论是医疗、教育还是商业管理，合理使用AI都能显著提高工作<strong>效率</strong>。')}
+          </p>
+          <p class="text-sm text-indigo-700">
+            ${L('pinyin', 'Zài jīntiān de shìjiè lǐ, réngōng zhìnéng (AI) yǐjīng chéngwéi tuīdòng shèhuì fāzhǎn de zhòngyào lìliàng. Tōngguò bùduàn yōuhuà suànfǎ hé fēnxī hǎiliàng shùjù, zhè xiàng jìshù zhèngzài gège lǐngyù dàilái jùdà de chuàngxīn. Wúlùn shì yīliáo, jiàoyù háishì shāngyè guǎnlǐ, hélǐ shǐyòng AI dōu néng xiǎnzhù tígāo gōngzuò xiàolǜ.')}
+          </p>
+          <p class="text-sm text-slate-700">
+            ${L('vi', 'Trong thế giới ngày nay, <strong>trí tuệ nhân tạo</strong> (AI) đã trở thành lực lượng quan trọng thúc đẩy sự phát triển của xã hội. Thông qua việc không ngừng tối ưu hóa <strong>thuật toán</strong> và phân tích lượng <strong>dữ liệu</strong> khổng lồ, <strong>công nghệ</strong> này đang mang lại sự <strong>đổi mới sáng tạo</strong> to lớn trong mọi lĩnh vực. Dù là y tế, giáo dục hay quản trị kinh doanh, sử dụng AI hợp lý đều có thể nâng cao đáng kể <strong>hiệu suất</strong> làm việc.')}
+          </p>
+          <p class="text-xs text-slate-500">
+            ${L('en', 'In today\'s world, Artificial Intelligence (AI) has become an important force driving social development. By continuously optimizing algorithms and analyzing massive data, this technology is bringing huge innovation to various fields. Whether in healthcare, education, or business management, using AI properly can significantly improve work efficiency.')}
+          </p>
+          <button onclick="AudioEngine.speak('在今天的世界里，人工智能已经成为推动社会发展的重要力量。通过不断优化算法和分析海量数据，这项技术正在各个领域带来巨大的创新。无论是医疗、教育还是商业管理，合理使用AI都能显著提高工作效率。', this)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">🔊 Nghe toàn bộ đoạn văn</button>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------------- WRITING MODULE ---------------- */
+  renderWriting(container) {
+    container.innerHTML = `
+      <div class="card-3d rounded-3xl p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-800">✍️ Module Luyện Viết (写作)</h2>
+          <p class="text-sm text-slate-500">Đề bài: Viết một đoạn văn ngắn (60–120 chữ Hán) về cách AI nâng cao hiệu suất học tập. Lưu ý: Chế độ chấm điểm cục bộ theo quy tắc từ khóa (không phải AI API bên ngoài).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="text-xs font-bold text-slate-500">Từ khóa gợi ý:</span>
+          ${TARGET_VOCAB.map(v => `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-zh font-bold">${v.zh}</span>`).join('')}
+        </div>
+        <textarea id="writing-area" rows="5" placeholder="Viết đoạn văn tiếng Trung của bạn tại đây..." class="w-full rounded-2xl border border-slate-200 p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"></textarea>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="App.evaluateWriting()" class="btn-3d px-5 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Chấm theo quy tắc & xem gợi ý</button>
+          <button onclick="document.getElementById('writing-sample').classList.toggle('hidden')" class="px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Xem bài mẫu</button>
+        </div>
+        <div id="writing-result" class="text-sm"></div>
+        <div id="writing-sample" class="hidden bg-emerald-50/70 rounded-2xl p-4 border border-emerald-100 text-sm">
+          <div class="font-bold text-emerald-800 mb-1">Bài mẫu tham khảo:</div>
+          <p class="font-zh text-slate-800">我认为人工智能技术对我们的学习很有帮助。通过分析学习数据，AI算法可以推荐适合每个人的内容。这不仅是一种教育创新，也大大提高了我们的学习效率。</p>
+        </div>
+      </div>
+    `;
+  },
+
+  evaluateWriting() {
+    const text = (document.getElementById('writing-area')?.value || '').trim();
+    const res = document.getElementById('writing-result');
+    if (!text) {
+      res.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 text-rose-700">Vui lòng nhập nội dung bài viết.</div>';
+      return;
+    }
+    const used = TARGET_VOCAB.filter(v => text.includes(v.zh)).map(v => v.zh);
+    const len = text.length;
+    res.innerHTML = `
+      <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-1">
+        <div class="font-bold text-indigo-800">Kết quả kiểm tra theo quy tắc (Chế độ cục bộ):</div>
+        <div>• Độ dài hiện tại: <strong>${len}</strong> ký tự ${len >= 40 ? '✅' : '(nên viết dài hơn 40 ký tự)'}</div>
+        <div>• Số từ vựng mục tiêu đã sử dụng: <strong>${used.length}/6</strong> (${used.join(', ') || 'chưa có'})</div>
+      </div>
+    `;
+  },
+
+  /* ---------------- MOCK TEST ---------------- */
+  renderMock(container) {
+    container.innerHTML = `
+      <div class="card-3d rounded-3xl p-6 space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-800">🏆 Bài Thi Thử Tổng Hợp HSK 5 3.0</h2>
+        <p class="text-sm text-slate-500">Lưu ý: Đây là bài kiểm tra mô phỏng tổng hợp được thiết kế riêng cho dự án, không phải đề thi chính thức của HSK.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button onclick="App.navigate('listening')" class="card-3d rounded-2xl p-5 text-left hover:bg-indigo-50/40">
+            <div class="text-2xl mb-2">🎧</div>
+            <div class="font-bold text-slate-800">Thi riêng Nghe</div>
+            <div class="text-xs text-slate-500 mt-1">Luyện nghe câu & từ khóa AI</div>
+          </button>
+          <button onclick="App.navigate('reading')" class="card-3d rounded-2xl p-5 text-left hover:bg-indigo-50/40">
+            <div class="text-2xl mb-2">📖</div>
+            <div class="font-bold text-slate-800">Thi riêng Đọc</div>
+            <div class="text-xs text-slate-500 mt-1">Đọc hiểu văn bản công nghệ</div>
+          </button>
+          <button onclick="App.navigate('writing')" class="card-3d rounded-2xl p-5 text-left hover:bg-indigo-50/40">
+            <div class="text-2xl mb-2">✍️</div>
+            <div class="font-bold text-slate-800">Thi riêng Viết</div>
+            <div class="text-xs text-slate-500 mt-1">Viết đoạn văn chủ đề AI</div>
+          </button>
+          <button onclick="App.navigate('part', 29)" class="card-3d rounded-2xl p-5 text-left bg-gradient-to-br from-indigo-50 to-pastel-mint/60 border-indigo-200">
+            <div class="text-2xl mb-2">🚀</div>
+            <div class="font-bold text-indigo-800">Thi tổng hợp (PART 29)</div>
+            <div class="text-xs text-indigo-600 mt-1">Bắt đầu bài thi 9 câu tổng hợp</div>
+          </button>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------------- PROGRESS & ADAPTIVE LEARNING ---------------- */
+  renderProgress(container) {
+    const completed = Object.keys(State.completedParts).length;
+    container.innerHTML = `
+      <div class="space-y-5">
+        <div class="card-3d rounded-3xl p-6">
+          <h2 class="text-xl font-extrabold text-slate-800 mb-3">📊 Thống kê & Adaptive Learning</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-indigo-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-indigo-700">${completed}/29</div><div class="text-xs font-semibold text-indigo-800">PART đã xong</div></div>
+            <div class="bg-emerald-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-emerald-700">${Math.round((completed/29)*100)}%</div><div class="text-xs font-semibold text-emerald-800">Hoàn thành</div></div>
+            <div class="bg-rose-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-rose-700">${State.wrongQuestions.length}</div><div class="text-xs font-semibold text-rose-800">Câu sai cần ôn</div></div>
+            <div class="bg-amber-50 rounded-2xl p-4 text-center"><div class="text-2xl font-extrabold text-amber-700">${State.history.length}</div><div class="text-xs font-semibold text-amber-800">Lượt kiểm tra</div></div>
+          </div>
+        </div>
+
+        <div class="card-3d rounded-3xl p-6">
+          <h3 class="font-bold text-slate-800 mb-3">🕒 Lịch ôn tập Spaced Repetition (6 từ mục tiêu)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${TARGET_VOCAB.map(v => `
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div>
+                  <div class="font-zh font-bold text-slate-800">${v.zh}</div>
+                  <div class="text-xs text-slate-500">Mốc gợi ý: 1 → 3 → 7 → 14 → 30 ngày</div>
+                </div>
+                <button onclick="App.navigate('part', ${v.id})" class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-indigo-600">Ôn ngay</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card-3d rounded-3xl p-6">
+          <h3 class="font-bold text-slate-800 mb-3">📝 Lịch sử làm bài gần đây</h3>
+          ${State.history.length === 0 ? '<p class="text-sm text-slate-500">Chưa có lịch sử làm bài. Hãy bắt đầu từ PART 01 nhé!</p>' : `
+            <div class="space-y-2">
+              ${State.history.slice(0, 10).map(h => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 text-sm">
+                  <span class="font-bold text-slate-700">${h.label}</span>
+                  <span class="font-bold text-emerald-600">${h.score}/${h.total}</span>
+                  <span class="text-xs text-slate-500">${h.date}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------------- SETTINGS ---------------- */
+  renderSettings(container) {
+    container.innerHTML = `
+      <div class="card-3d rounded-3xl p-6 space-y-5">
+        <h2 class="text-xl font-extrabold text-slate-800">⚙️ Cài đặt & Quản lý dữ liệu</h2>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="App.exportData()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Sao lưu dữ liệu (JSON)</button>
+          <button onclick="App.resetProgress()" class="px-5 py-2.5 rounded-2xl bg-rose-500 text-white font-bold text-sm">Đặt lại toàn bộ tiến độ</button>
+        </div>
+        <p class="text-xs text-slate-500">Lưu ý: LocalStorage chỉ lưu trên trình duyệt hiện tại và không tự động đồng bộ giữa các thiết bị.</p>
+      </div>
+    `;
+  },
+
+  exportData() {
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(State, null, 2));
+    const a = document.createElement('a');
+    a.setAttribute('href', dataStr);
+    a.setAttribute('download', 'hsk5-ai-progress.json');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    Toast.show('Đã tải xuống file sao lưu JSON.', 'success');
+  },
+
+  resetProgress() {
+    showConfirm('Đặt lại tiến độ?', 'Toàn bộ điểm số, lịch sử và câu sai sẽ bị xóa khỏi trình duyệt này.', () => {
+      State = structuredClone(DEFAULT_STATE);
+      saveState();
+      this.updateLangButtons();
+      Toast.show('Đã đặt lại toàn bộ tiến độ học tập.', 'info');
+      this.navigate('home');
+    });
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
